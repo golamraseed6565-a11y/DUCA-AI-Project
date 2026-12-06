@@ -1,140 +1,141 @@
+# Read the existing Streamlit application
 
-import streamlit as st
-import pandas as pd
-import plotly.express as px
+with open("app.py", "r") as file:
+    code = file.read()
 
-st.set_page_config(
-    page_title="DUCA - Classroom Allocation",
-    page_icon="🏫",
-    layout="wide"
-)
+# Add animated CSS
 
-classrooms = {
-    "Room": ["R101", "R102", "R103", "R201", "R202", "LAB1"],
-    "Capacity": [40, 50, 35, 60, 45, 30],
-    "Type": [
-        "Classroom", "Classroom", "Classroom",
-        "Classroom", "Classroom", "Computer Lab"
-    ],
-    "Projector": [True, True, False, True, False, True],
-    "Computers": [False, False, False, False, False, True],
-    "Distance": [100, 150, 200, 250, 180, 120]
+css_code = '''
+st.markdown("""
+<style>
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-classroom_df = pd.DataFrame(classrooms)
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
 
-st.title("🏫 DUCA")
-st.subheader("Dynamic University Classroom Allocation Agent")
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
 
-st.write(
-    "An AI-based system for intelligent university classroom management."
-)
+h1 {
+    animation: fadeIn 1s ease-out;
+}
 
-st.divider()
+h2, h3 {
+    animation: fadeIn 1.2s ease-out;
+}
 
-menu = st.sidebar.selectbox(
-    "Navigation",
-    [
-        "Dashboard",
-        "Classroom Management",
-        "Timetable",
-        "AI Room Allocation",
-        "Analytics"
-    ]
-)
+.stApp {
+    animation: fadeIn 0.8s ease-out;
+}
 
-if menu == "Dashboard":
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        135deg, #172554, #312e81, #4338ca
+    );
+    background-size: 200% 200%;
+    animation: gradientMove 6s ease infinite;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #6366f1;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 
-    st.header("Dashboard")
+[data-testid="stMetric"]:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(99,102,241,0.35);
+}
 
-    col1, col2, col3 = st.columns(3)
+.stButton button {
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
 
-    col1.metric("Total Classrooms", len(classroom_df))
-    col2.metric("Total Capacity", classroom_df["Capacity"].sum())
-    col3.metric("Computer Labs", 1)
+.stButton button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(99,102,241,0.35);
+}
 
-    st.subheader("Classroom Overview")
+.duca-hero {
+    background: linear-gradient(
+        120deg, #0f172a, #312e81, #4f46e5, #0f172a
+    );
+    background-size: 300% 300%;
+    animation: gradientMove 8s ease infinite,
+               fadeIn 1.2s ease-out;
+    padding: 35px;
+    border-radius: 18px;
+    text-align: center;
+    color: white;
+    margin-bottom: 25px;
+    border: 1px solid #818cf8;
+}
 
-    st.dataframe(
-        classroom_df,
-        use_container_width=True
+.duca-hero h2 {
+    color: white;
+    font-size: 32px;
+    animation: float 4s ease-in-out infinite;
+}
+
+.duca-hero p {
+    color: #e0e7ff;
+    font-size: 16px;
+}
+
+[data-testid="stSidebar"] {
+    border-right: 1px solid #6366f1;
+}
+
+</style>
+""", unsafe_allow_html=True)
+'''
+
+marker = '    layout="wide"\n)\n'
+
+hero_marker = 'st.subheader("Dynamic University Classroom Allocation Agent")'
+
+hero_code = '''
+st.markdown("""
+<div class="duca-hero">
+    <h2>Welcome to DUCA AI</h2>
+    <p>Intelligent Classroom Allocation System</p>
+    <p>Smart Scheduling | AI Search | Optimization</p>
+</div>
+""", unsafe_allow_html=True)
+'''
+
+if marker in code and hero_marker in code:
+
+    code = code.replace(
+        marker,
+        marker + "\n" + css_code,
+        1
     )
 
-    fig = px.bar(
-        classroom_df,
-        x="Room",
-        y="Capacity",
-        color="Type",
-        title="Classroom Capacity"
+    code = code.replace(
+        hero_marker,
+        hero_marker + "\n\n" + hero_code,
+        1
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    with open("app.py", "w") as file:
+        file.write(code)
 
-elif menu == "Classroom Management":
+    print("DUCA animation design added successfully!")
 
-    st.header("Classroom Management")
-
-    st.dataframe(
-        classroom_df,
-        use_container_width=True
-    )
-
-elif menu == "Timetable":
-
-    st.header("University Timetable")
-
-    st.info("Timetable management will be added in the next development step.")
-
-elif menu == "AI Room Allocation":
-
-    st.header("AI Classroom Allocation")
-
-    students = st.number_input(
-        "Number of Students",
-        min_value=1,
-        max_value=200,
-        value=30
-    )
-
-    needs_projector = st.checkbox("Projector Required")
-
-    needs_computers = st.checkbox("Computers Required")
-
-    if st.button("Find Suitable Classrooms"):
-
-        suitable = classroom_df[
-            classroom_df["Capacity"] >= students
-        ]
-
-        if needs_projector:
-            suitable = suitable[
-                suitable["Projector"] == True
-            ]
-
-        if needs_computers:
-            suitable = suitable[
-                suitable["Computers"] == True
-            ]
-
-        if suitable.empty:
-            st.warning("No suitable classroom found.")
-
-        else:
-            st.success("Suitable classrooms found!")
-            st.dataframe(suitable, use_container_width=True)
-
-elif menu == "Analytics":
-
-    st.header("Classroom Analytics")
-
-    fig = px.pie(
-        classroom_df,
-        names="Type",
-        title="Classroom Types"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
-
-st.divider()
-
-st.caption("DUCA | AI-Based Classroom Allocation System")
+else:
+    print("Required code section not found. Please check app.py.")
